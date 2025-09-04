@@ -316,17 +316,18 @@ export class MainApp {
 
     try {
       this.mainWindow = new BrowserWindow({
-        width: 800,
-        height: 600,
+        width: 500,
+        height: 650,
         title: 'ZyTrack - Screenshot Tracker',
         icon: process.platform === 'win32' ? path.join(__dirname, '../../assets/icon.ico') : undefined,
         webPreferences: {
           nodeIntegration: true,
           contextIsolation: false
         },
-        show: true, // Show immediately for debugging
+        show: true,
         center: true,
-        resizable: true
+        resizable: false,
+        titleBarStyle: 'hiddenInset'
       });
 
       console.log('✅ BrowserWindow created successfully');
@@ -375,280 +376,212 @@ export class MainApp {
   }
 
   private createMainWindowHTML(): string {
-    console.log('📄 Creating main window HTML...');
+    const isAuth = this.authService?.isAuthenticated() || false;
+    const status = this.isTracking ? 'tracking' : 'ready';
     
-    let isAuthenticated = false;
-    try {
-      isAuthenticated = this.authService ? this.authService.isAuthenticated() : false;
-    } catch (error) {
-      console.error('❌ Error checking authentication status:', error);
-      isAuthenticated = false;
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <title>ZyTrack</title>
+  <meta charset="utf-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #1a1a1a; color: #fff; height: 100vh; overflow: hidden;
     }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    .header {
+      background: #2d2d30; padding: 16px 24px; border-bottom: 1px solid #404040;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 18px; font-weight: 600; }
+    .status { 
+      display: flex; align-items: center; gap: 8px; font-size: 14px;
+      padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,0.1);
+    }
+    .main { flex: 1; display: flex; justify-content: center; align-items: center; }
+    .card {
+      background: #2d2d30; border: 1px solid #404040; border-radius: 12px;
+      padding: 32px; max-width: 400px; width: 100%;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 14px; color: #ccc; }
+    .form-group input {
+      width: 100%; padding: 12px; border: 1px solid #555; border-radius: 6px;
+      background: #1a1a1a; color: #fff; font-size: 14px;
+    }
+    .form-group input:focus { outline: none; border-color: #007acc; }
+    .btn {
+      padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;
+      font-size: 14px; font-weight: 500; transition: all 0.2s;
+    }
+    .btn-primary { background: #007acc; color: #fff; }
+    .btn-primary:hover { background: #005a9e; }
+    .btn-success { background: #28a745; color: #fff; }
+    .btn-success:hover { background: #1e7e34; }
+    .btn-warning { background: #ffc107; color: #000; }
+    .btn-warning:hover { background: #e0a800; }
+    .btn-danger { background: #dc3545; color: #fff; }
+    .btn-danger:hover { background: #c82333; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .controls { text-align: center; }
+    .controls h2 { margin-bottom: 24px; font-size: 20px; }
+    .button-group { display: flex; gap: 12px; justify-content: center; margin: 20px 0; }
+    .settings { margin-top: 24px; padding-top: 24px; border-top: 1px solid #404040; }
+    .settings h3 { margin-bottom: 16px; font-size: 16px; }
+    .interval-group { display: flex; gap: 8px; justify-content: center; }
+    .interval-group .btn { padding: 6px 12px; font-size: 12px; }
+    .error { color: #ff6b6b; margin-top: 8px; font-size: 13px; }
+    .info { display: flex; justify-content: space-between; margin: 16px 0; font-size: 14px; color: #ccc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">🎯 ZyTrack</div>
+      <div class="status" id="status">
+        <span id="statusIcon">${status === 'tracking' ? '🟢' : '🟡'}</span>
+        <span id="statusText">${isAuth ? (status === 'tracking' ? 'Tracking' : 'Ready') : 'Login Required'}</span>
+      </div>
+    </header>
     
-    console.log(`Auth status for HTML: ${isAuthenticated}`);
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>ZyTrack</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-          }
-          .header { 
-            background: rgba(0,0,0,0.2); 
-            padding: 20px; 
-            text-align: center; 
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-          }
-          .header h1 { font-size: 2em; margin-bottom: 10px; }
-          .header .status { 
-            font-size: 1.2em; 
-            opacity: 0.9;
-            margin-bottom: 10px;
-          }
-          .main-content { 
-            flex: 1; 
-            padding: 40px; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            align-items: center;
-            text-align: center;
-          }
-          .auth-section { 
-            background: rgba(255,255,255,0.1); 
-            padding: 30px; 
-            border-radius: 12px; 
-            margin-bottom: 30px;
-            min-width: 400px;
-          }
-          .controls-section { 
-            background: rgba(255,255,255,0.1); 
-            padding: 30px; 
-            border-radius: 12px; 
-            min-width: 400px;
-          }
-          .input-group { margin: 15px 0; }
-          .input-group label { display: block; margin-bottom: 5px; font-weight: 500; }
-          .input-group input { 
-            width: 100%; 
-            padding: 12px; 
-            border: none; 
-            border-radius: 6px; 
-            font-size: 14px;
-            background: rgba(255,255,255,0.9);
-            color: #333;
-          }
-          .btn { 
-            background: #4CAF50; 
-            color: white; 
-            border: none; 
-            padding: 12px 24px; 
-            border-radius: 6px; 
-            cursor: pointer; 
-            font-size: 14px;
-            margin: 5px;
-            transition: all 0.3s ease;
-          }
-          .btn:hover { background: #45a049; transform: translateY(-1px); }
-          .btn.secondary { background: #2196F3; }
-          .btn.secondary:hover { background: #1976D2; }
-          .btn.danger { background: #f44336; }
-          .btn.danger:hover { background: #d32f2f; }
-          .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
-          .error { color: #ffcdd2; margin-top: 10px; }
-          .success { color: #c8e6c9; margin-top: 10px; }
-          .tracking-info { 
-            background: rgba(255,255,255,0.1); 
-            padding: 20px; 
-            border-radius: 8px; 
-            margin: 20px 0;
-          }
-          .interval-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
-          .interval-buttons .btn { padding: 8px 16px; font-size: 12px; }
-          .footer { 
-            background: rgba(0,0,0,0.2); 
-            padding: 15px; 
-            text-align: center; 
-            border-top: 1px solid rgba(255,255,255,0.1);
-            font-size: 12px;
-            opacity: 0.8;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>🎯 ZyTrack</h1>
-          <div class="status" id="statusDisplay">
-            ${isAuthenticated ? 
-              (this.isTracking ? '🟢 Tracking Active' : '🟡 Ready to Track') : 
-              '🔴 Please Login'
-            }
-          </div>
-          <div style="font-size: 14px; opacity: 0.7;">
-            Cross-platform Screenshot Tracker
-          </div>
-        </div>
-
-        <div class="main-content">
-          <!-- Authentication Section -->
-          <div class="auth-section" id="authSection" style="display: ${isAuthenticated ? 'none' : 'block'}">
-            <h2>🔐 Login Required</h2>
-            <p style="margin: 15px 0; opacity: 0.9;">Please log in to start tracking screenshots</p>
-            
-            <div class="input-group">
-              <label for="email">Email:</label>
-              <input type="email" id="email" placeholder="demo@zytrack.com">
+    <main class="main">
+      <div class="card">
+        ${isAuth ? `
+          <div class="controls">
+            <h2>Screenshot Tracking</h2>
+            <div class="info">
+              <span>Interval: <strong id="intervalText">${this.intervalSeconds}s</strong></span>
+              <span>Status: <strong id="trackingText">${status === 'tracking' ? 'Active' : 'Stopped'}</strong></span>
             </div>
-            
-            <div class="input-group">
-              <label for="password">Password:</label>
-              <input type="password" id="password" placeholder="demo123">
-            </div>
-            
-            <button class="btn" onclick="login()">Login</button>
-            <div id="loginError" class="error"></div>
-          </div>
-
-          <!-- Controls Section -->
-          <div class="controls-section" id="controlsSection" style="display: ${isAuthenticated ? 'block' : 'none'}">
-            <h2>📸 Screenshot Controls</h2>
-            
-            <div class="tracking-info">
-              <p><strong>Status:</strong> <span id="trackingStatus">${this.isTracking ? 'Active' : 'Inactive'}</span></p>
-              <p><strong>Interval:</strong> <span id="intervalDisplay">${this.intervalSeconds}</span> seconds</p>
-              <p><strong>Next capture:</strong> <span id="nextCapture">-</span></p>
-            </div>
-
-            <div>
-              <button class="btn" id="startBtn" onclick="startTracking()" 
-                      style="display: ${this.isTracking ? 'none' : 'inline-block'}">
-                ▶️ Start Tracking
+            <div class="button-group">
+              <button class="btn btn-success" id="startBtn" onclick="toggleTracking()" ${this.isTracking ? 'style="display:none"' : ''}>
+                ▶️ Start
               </button>
-              <button class="btn secondary" id="pauseBtn" onclick="pauseTracking()" 
-                      style="display: ${this.isTracking ? 'inline-block' : 'none'}">
-                ⏸️ Pause Tracking
+              <button class="btn btn-warning" id="pauseBtn" onclick="toggleTracking()" ${!this.isTracking ? 'style="display:none"' : ''}>
+                ⏸️ Pause
               </button>
-              <button class="btn danger" id="stopBtn" onclick="stopTracking()" 
-                      ${!this.isTracking ? 'disabled' : ''}>
-                ⏹️ Stop Tracking
-              </button>
+              <button class="btn btn-danger" onclick="stopTracking()">⏹️ Stop</button>
             </div>
-
-            <div>
-              <h3 style="margin: 20px 0 10px;">Screenshot Interval</h3>
-              <div class="interval-buttons">
-                <button class="btn ${this.intervalSeconds === 10 ? 'secondary' : ''}" onclick="setInterval(10)">10s</button>
-                <button class="btn ${this.intervalSeconds === 30 ? 'secondary' : ''}" onclick="setInterval(30)">30s</button>
-                <button class="btn ${this.intervalSeconds === 60 ? 'secondary' : ''}" onclick="setInterval(60)">60s</button>
-                <button class="btn ${this.intervalSeconds === 300 ? 'secondary' : ''}" onclick="setInterval(300)">5min</button>
+            <div class="settings">
+              <h3>Settings</h3>
+              <div class="interval-group">
+                <button class="btn ${this.intervalSeconds === 10 ? 'btn-primary' : ''}" onclick="setInterval(10)">10s</button>
+                <button class="btn ${this.intervalSeconds === 30 ? 'btn-primary' : ''}" onclick="setInterval(30)">30s</button>
+                <button class="btn ${this.intervalSeconds === 60 ? 'btn-primary' : ''}" onclick="setInterval(60)">1m</button>
+                <button class="btn ${this.intervalSeconds === 300 ? 'btn-primary' : ''}" onclick="setInterval(300)">5m</button>
               </div>
             </div>
-
-            <div style="margin-top: 30px;">
-              <button class="btn danger" onclick="logout()">🚪 Logout</button>
-              <button class="btn secondary" onclick="showDebugInfo()">🔧 Debug Info</button>
+            <div style="text-align: center; margin-top: 24px;">
+              <button class="btn btn-danger" onclick="logout()">Logout</button>
             </div>
           </div>
-        </div>
+        ` : `
+          <div class="controls">
+            <h2>Login to ZyTrack</h2>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="demo@zytrack.com" value="demo@zytrack.com">
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" placeholder="demo123" value="demo123">
+            </div>
+            <button class="btn btn-primary" onclick="login()" style="width: 100%;">Login</button>
+            <div id="loginError" class="error"></div>
+          </div>
+        `}
+      </div>
+    </main>
+  </div>
 
-        <div class="footer">
-          Environment: ${process.env.NODE_ENV || 'production'} | 
-          Platform: ${process.platform} |
-          Version: 1.0.0
-        </div>
+  <script>
+    const { ipcRenderer } = require('electron');
 
-        <script>
-          const { ipcRenderer } = require('electron');
+    async function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('loginError');
+      
+      if (!email || !password) {
+        errorDiv.textContent = 'Please enter email and password';
+        return;
+      }
 
-          async function login() {
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const errorDiv = document.getElementById('loginError');
-            
-            if (!email || !password) {
-              errorDiv.textContent = 'Please enter both email and password';
-              return;
-            }
+      try {
+        const result = await ipcRenderer.invoke('login', { email, password });
+        if (result.success) location.reload();
+        else errorDiv.textContent = result.error || 'Login failed';
+      } catch (error) {
+        errorDiv.textContent = 'Network error';
+      }
+    }
 
-            try {
-              const result = await ipcRenderer.invoke('login', { email, password });
-              if (result.success) {
-                location.reload(); // Refresh the window
-              } else {
-                errorDiv.textContent = result.error || 'Login failed';
-              }
-            } catch (error) {
-              errorDiv.textContent = 'Network error during login';
-            }
-          }
+    async function toggleTracking() {
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      
+      if (startBtn.style.display !== 'none') {
+        await ipcRenderer.invoke('start-tracking');
+        startBtn.style.display = 'none';
+        pauseBtn.style.display = 'inline-block';
+      } else {
+        await ipcRenderer.invoke('pause-tracking');
+        startBtn.style.display = 'inline-block';
+        pauseBtn.style.display = 'none';
+      }
+      updateStatus();
+    }
 
-          async function startTracking() {
-            await ipcRenderer.invoke('start-tracking');
-            updateUI();
-          }
+    async function stopTracking() {
+      await ipcRenderer.invoke('stop-tracking');
+      document.getElementById('startBtn').style.display = 'inline-block';
+      document.getElementById('pauseBtn').style.display = 'none';
+      updateStatus();
+    }
 
-          async function pauseTracking() {
-            await ipcRenderer.invoke('pause-tracking');
-            updateUI();
-          }
+    async function setInterval(seconds) {
+      await ipcRenderer.invoke('set-interval', seconds);
+      document.getElementById('intervalText').textContent = seconds + 's';
+      document.querySelectorAll('.interval-group .btn').forEach(btn => btn.className = 'btn');
+      event.target.className = 'btn btn-primary';
+    }
 
-          async function stopTracking() {
-            await ipcRenderer.invoke('stop-tracking');
-            updateUI();
-          }
+    async function logout() {
+      await ipcRenderer.invoke('logout');
+      location.reload();
+    }
 
-          async function setInterval(seconds) {
-            await ipcRenderer.invoke('set-interval', seconds);
-            updateUI();
-          }
+    async function updateStatus() {
+      try {
+        const status = await ipcRenderer.invoke('get-status');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+        const trackingText = document.getElementById('trackingText');
+        
+        if (statusIcon && statusText) {
+          statusIcon.textContent = status.isTracking ? '🟢' : '🟡';
+          statusText.textContent = status.isTracking ? 'Tracking' : 'Ready';
+        }
+        if (trackingText) {
+          trackingText.textContent = status.isTracking ? 'Active' : 'Stopped';
+        }
+      } catch (error) {
+        console.error('Status update failed:', error);
+      }
+    }
 
-          async function logout() {
-            await ipcRenderer.invoke('logout');
-            location.reload();
-          }
+    // Handle Enter key
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && document.getElementById('password')) login();
+    });
 
-          async function showDebugInfo() {
-            await ipcRenderer.invoke('show-debug');
-          }
-
-          async function updateUI() {
-            const status = await ipcRenderer.invoke('get-status');
-            // Update UI elements based on status
-            document.getElementById('trackingStatus').textContent = status.isTracking ? 'Active' : 'Inactive';
-            document.getElementById('intervalDisplay').textContent = status.intervalSeconds;
-            
-            // Update buttons
-            document.getElementById('startBtn').style.display = status.isTracking ? 'none' : 'inline-block';
-            document.getElementById('pauseBtn').style.display = status.isTracking ? 'inline-block' : 'none';
-            document.getElementById('stopBtn').disabled = !status.isTracking;
-            
-            // Update status display
-            document.getElementById('statusDisplay').textContent = 
-              status.isTracking ? '🟢 Tracking Active' : '🟡 Ready to Track';
-          }
-
-          // Update UI every second
-          setInterval(updateUI, 1000);
-
-          // Handle Enter key in login form
-          document.getElementById('password').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-              login();
-            }
-          });
-        </script>
-      </body>
-      </html>
-    `;
+    // Update status every 2 seconds
+    setInterval(updateStatus, 2000);
+  </script>
+</body>
+</html>`;
   }
 
   private setupMainWindowIPC(): void {
@@ -711,8 +644,9 @@ export class MainApp {
     });
 
     ipcMain.handle('get-status', async () => {
+      const isAuth = await this.authService.isAuthenticated();
       return {
-        isAuthenticated: this.authService.isAuthenticated(),
+        isAuthenticated: isAuth,
         isTracking: this.isTracking,
         intervalSeconds: this.intervalSeconds
       };

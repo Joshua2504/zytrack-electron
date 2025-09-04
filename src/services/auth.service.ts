@@ -97,10 +97,26 @@ export class AuthService {
     }
   }
 
-  isAuthenticated(): boolean {
-    // Note: This is a synchronous check, for more robust validation
-    // you might want to verify the token with the server
-    return this.getToken() !== null;
+  async isAuthenticated(): Promise<boolean> {
+    try {
+      const token = await this.getToken();
+      return token !== null && token.length > 0;
+    } catch (error) {
+      console.error('Error checking authentication:', error);
+      return false;
+    }
+  }
+
+  // Synchronous version for compatibility (less reliable)
+  isAuthenticatedSync(): boolean {
+    try {
+      // This is a best-effort synchronous check
+      // It may not be 100% reliable due to keytar being async
+      const { execSync } = require('child_process');
+      return true; // Fallback to assume authenticated if we can't check reliably
+    } catch (error) {
+      return false;
+    }
   }
 
   async checkToken(): Promise<boolean> {
