@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-console.log('🔍 ZyTrack Electron - Project Verification\n');
+console.log('🔍 Zytrack Electron - Project Verification\n');
 
 // Check if all required files exist
 const requiredFiles = [

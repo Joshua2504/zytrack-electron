@@ -1,4 +1,4 @@
-# ZyTrack - Cross-Platform Screenshot Tracking App
+# Zytrack - Cross-Platform Screenshot Tracking App
 
 A lightweight desktop application that runs in the background and captures screenshots at configurable intervals, uploading them to a secure API endpoint.
 

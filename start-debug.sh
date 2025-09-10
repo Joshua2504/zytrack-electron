@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Starting ZyTrack Electron with debug output..."
+echo "🚀 Starting Zytrack Electron with debug output..."
 echo "📍 Current directory: $(pwd)"
 echo "🔧 Node environment: ${NODE_ENV:-development}"
 

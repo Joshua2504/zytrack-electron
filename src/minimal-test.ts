@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 
-console.log('🔍 ZyTrack - Minimal Test Version');
+console.log('🔍 Zytrack - Minimal Test Version');
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -10,7 +10,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
-    title: 'ZyTrack - Test Window',
+    title: 'Zytrack - Test Window',
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false
@@ -22,7 +22,7 @@ function createWindow() {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>ZyTrack</title>
+      <title>Zytrack</title>
       <style>
         body { 
           font-family: system-ui; 
@@ -43,7 +43,7 @@ function createWindow() {
       </style>
     </head>
     <body>
-      <h1>🎯 ZyTrack is Running!</h1>
+      <h1>🎯 Zytrack is Running!</h1>
       <div class="status">
         <p><strong>Status:</strong> Application loaded successfully</p>
         <p><strong>Platform:</strong> ${process.platform}</p>

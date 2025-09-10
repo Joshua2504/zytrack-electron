@@ -1,4 +1,4 @@
-# ZyTrack Electron - Setup & Usage Guide
+# Zytrack Electron - Setup & Usage Guide
 
 ## 🚀 Quick Start
 
@@ -35,7 +35,7 @@ npm start
 
 ### 🎯 Tray Menu Controls:
 - **Login/Logout** - Secure authentication
-- **Start/Pause/Stop Tracking** - Control screenshot capture
+- **Start/Stop Tracking** - Control screenshot capture
 - **Interval Settings** - 10s, 30s, 60s, 300s options
 - **Quit** - Clean application shutdown
 
@@ -48,7 +48,7 @@ src/
 ├── services/
 │   ├── auth.service.ts   # Authentication (real + mock)
 │   ├── screenshot.service.ts # Cross-platform screenshot capture
-│   ├── upload.service.ts # API uploads (real + mock)
+│   ├── upload.service.ts # API uploads (real API only)
 │   └── mock-api.service.ts # Development testing API
 └── index.ts              # Application entry point
 ```
@@ -56,10 +56,10 @@ src/
 ## 🛠 Development
 
 ### Mock API Testing
-The app automatically uses mock API in development mode:
+The app uses mock API for authentication in development mode:
 - **Email:** `demo@zytrack.com`
 - **Password:** `demo123`
-- Screenshots are "uploaded" to console (no real upload)
+- **Note:** Screenshots are uploaded to the real API (not mocked)
 - Authentication tokens are stored securely with Keytar
 
 ### Environment Variables
@@ -88,7 +88,37 @@ npm run dist
 Builds for current platform in `release/` directory.
 
 ### Auto-Update Configuration:
-Update `package.json` build.publish section with your GitHub repo or update server.
+
+The app includes simple self-hosted auto-update functionality:
+
+```bash
+# Build the app locally
+npm run dist
+
+# Deploy to your server (use the provided script)
+./deploy-updates.sh
+
+# Or manually upload release/ folder contents to your server
+```
+
+**Configuration:**
+1. Set your update server URL in `.env`:
+   ```
+   UPDATE_SERVER_URL=https://your-domain.com/updates
+   ```
+
+2. Upload all files from `release/` folder to your server's `/updates` directory
+
+3. App will check for updates automatically
+
+**Features:**
+- ✅ Simple HTTP server-based updates
+- ✅ Manual deployment control
+- ✅ Automatic update checking
+- ✅ Cross-platform support
+- ✅ No complex setup required
+
+See `AUTO_UPDATE_GUIDE.md` for detailed server setup instructions.
 
 ## 🔒 Security
 

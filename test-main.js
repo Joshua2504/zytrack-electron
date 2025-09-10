@@ -1,6 +1,6 @@
 const { app, BrowserWindow } = require('electron');
 
-console.log('🔍 Testing ZyTrack main application...');
+console.log('🔍 Testing Zytrack main application...');
 
 // Add error handling before importing
 process.on('uncaughtException', (error) => {
