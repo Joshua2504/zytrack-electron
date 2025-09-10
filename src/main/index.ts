@@ -1960,18 +1960,6 @@ export class MainApp {
       },
       { type: 'separator' },
       {
-        label: this.isTracking ? 'Stop Tracking' : 'Start Tracking',
-        click: () => {
-          if (this.isTracking) {
-            this.stopTracking();
-          } else {
-            this.startTracking();
-          }
-        },
-        enabled: isAuthenticated
-      },
-      { type: 'separator' },
-      {
         label: 'Show Debug Info',
         click: () => this.showDebugWindow()
       },
@@ -1992,7 +1980,7 @@ export class MainApp {
     ]);
 
     this.tray.setContextMenu(contextMenu);
-    this.tray.setToolTip(`Zytrack - ${this.isTracking ? 'Tracking' : 'Idle'}`);
+    this.tray.setToolTip(`Zytrack`);
   }
 
   private async checkAuthAndPromptLogin(): Promise<void> {
@@ -2028,7 +2016,7 @@ export class MainApp {
     this.isTracking = true;
     this.screenshotInterval = setInterval(async () => {
       await this.captureAndUpload();
-    }, 10000); // Fixed 10 second interval
+    }, 5000); // Fixed 10 second interval
 
     // Take first screenshot immediately
     await this.captureAndUpload();
